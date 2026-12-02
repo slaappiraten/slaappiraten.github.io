@@ -181,6 +181,8 @@ h3 { font-size: 14px; letter-spacing: .08em; }
 .rsvp button[aria-pressed="true"][data-s="fan"] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .rsvp button.fan:not([aria-pressed="true"]) { border-color: var(--gold); border-style: dashed; }
 .rsvp-note { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+.coachbtn { width: 100%; margin-top: 8px; border: 1.5px dashed var(--line); background: transparent; border-radius: 12px; padding: 8px; font-weight: 700; font-size: 13.5px; cursor: pointer; color: inherit; }
+.coachbtn[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); border-style: solid; color: var(--on-gold); }
 .who-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
 .who-cols > div { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .who-cols .fans { border-left: 1px solid var(--line); padding-left: 14px; }
@@ -456,7 +458,7 @@ const AWARDS = [
   { id: "muur", ic: "🧤", t: "Beste keeper", d: "Wie hield het meest tegen?" },
   { id: "kanon", ic: "💥", t: "Mooiste doelpunt", d: "Goal van de avond" }
 ];
-const STATUS = { yes: "Aan boord", maybe: "Misschien", no: "Kan niet", fan: "Supporter" };
+const STATUS = { yes: "Aan boord", maybe: "Misschien", no: "Kan niet", fan: "Supporter", coach: "Coach" };
 let toastTimer;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); }
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -672,15 +674,17 @@ function rsvpButtons(mid) {
     : { yes: ["Aan boord", "ik speel mee"], maybe: ["Misschien", "laat ik weten"], no: ["Kan niet", "volgende keer"] };
   const btns = Object.entries(opts).map(([st, [t, sub]]) => `<button type="button" class="${st === "fan" ? "fan" : ""}" data-act="rsvp" data-m="${esc(mid)}" data-s="${st}" aria-pressed="${cur === st}">${t}<small>${sub}</small></button>`).join("");
   const note = full ? `<p class="rsvp-note">Er zijn al ${maxP()} spelers. Valt er iemand af, dan kan je weer aan boord.</p>`
-    : cur === "fan" ? `<p class="rsvp-note">Je staat bij de supporters. Wil je toch spelen? Tik op Aan boord.</p>` : "";
-  return `<div class="rsvp" role="group" aria-label="Ben je erbij?">${btns}</div>${note}`;
+    : cur === "fan" ? `<p class="rsvp-note">Je staat bij de supporters. Wil je toch spelen? Tik op Aan boord.</p>`
+    : cur === "coach" ? `<p class="rsvp-note">Je staat erbij als coach. Coaches tellen niet mee voor de ${maxP()} spelers.</p>` : "";
+  const coach = `<button type="button" class="coachbtn" data-act="rsvp" data-m="${esc(mid)}" data-s="coach" aria-pressed="${cur === "coach"}">🧢 ${cur === "coach" ? "Ik sta erbij als coach" : "Ik kom als coach"}</button>`;
+  return `<div class="rsvp" role="group" aria-label="Ben je erbij?">${btns}</div>${coach}${note}`;
 }
 function crewMeter(mid) {
   const yes = attFor(mid).filter((a) => a.status === "yes").map((a) => player(a.player_id)).filter(Boolean);
   const maybe = attFor(mid).filter((a) => a.status === "maybe").length;
-  const need = CONFIG.minPlayers; const slots = Math.max(need, Math.min(yes.length, maxP())); const extra = yes.length - need; const fans = attFor(mid).filter((a) => a.status === "fan").length;
+  const need = CONFIG.minPlayers; const slots = Math.max(need, Math.min(yes.length, maxP())); const extra = yes.length - need; const fans = attFor(mid).filter((a) => a.status === "fan").length; const coaches = attFor(mid).filter((a) => a.status === "coach").length;
   const label = yes.length >= maxP() ? `<span class="pill gold">Schip vol · ${yes.length}/${maxP()}</span>` : extra >= 0 ? `<span class="pill good">Genoeg volk · ${extra} wissel${extra === 1 ? "" : "s"}</span>` : `<span class="pill ${extra === -1 ? "warn" : "bad"}">Nog ${-extra} nodig</span>`;
-  return `<div class="crew"><div class="row"><div class="grow"><b class="num">${yes.length}</b> aan boord${maybe ? `, <span class="muted">${maybe} misschien</span>` : ""}${fans ? `, <span class="muted">${fans} supporter${fans === 1 ? "" : "s"}</span>` : ""}</div>${label}</div>
+  return `<div class="crew"><div class="row"><div class="grow"><b class="num">${yes.length}</b> aan boord${maybe ? `, <span class="muted">${maybe} misschien</span>` : ""}${coaches ? `, <span class="muted">${coaches} coach${coaches === 1 ? "" : "es"}</span>` : ""}${fans ? `, <span class="muted">${fans} supporter${fans === 1 ? "" : "s"}</span>` : ""}</div>${label}</div>
     <div class="slots" aria-hidden="true">${Array.from({ length: slots }, (_, i) => `<span class="slot ${i < yes.length ? (i >= need ? "extra" : "on") : ""}">${i < yes.length ? av(yes[i]) : ""}</span>`).join("")}</div></div>`;
 }
 function formStrip(n = 5) {
@@ -778,7 +782,7 @@ function whoIsComing(mid, open) {
   const chips = (arr) => arr.length ? `<div class="chips">${arr.map((x) => `<span class="chip"><span class="avatar">${av(x.p)}</span>${esc(pname(x.p))}</span>`).join("")}</div>` : `<span class="muted" style="font-size:13px">Niemand</span>`;
   return `<details class="who" ${open ? "open" : ""}><summary>${crewMeter(mid)}<span class="who-hint"><span class="h-closed">Bekijk wie er komt</span><span class="h-open">Verberg lijst</span></span></summary>
     <div class="who-list who-cols"><div><p class="eyebrow" style="color:var(--good)">Aan boord (${g("yes").length}/${maxP()})</p>${chips(g("yes"))}<p class="eyebrow" style="color:var(--warn)">Misschien (${g("maybe").length})</p>${chips(g("maybe"))}<p class="eyebrow" style="color:var(--bad)">Kan niet (${g("no").length})</p>${chips(g("no"))}<p class="eyebrow muted">Nog niets laten weten (${unknown.length})</p>${chips(unknown)}</div>
-    <div class="fans"><p class="eyebrow">📣 Supporters (${g("fan").length})</p>${chips(g("fan"))}</div></div></details>`;
+    <div class="fans"><p class="eyebrow">🧢 Coach (${g("coach").length})</p>${chips(g("coach"))}<p class="eyebrow">📣 Supporters (${g("fan").length})</p>${chips(g("fan"))}</div></div></details>`;
 }
 const pdraft = {};
 function predictBox(m) {
@@ -896,6 +900,7 @@ const mention = (pid) => `<span class="mention" style="--c:${chatColor(pid)}">@$
 function chatRsvp(mm) {
   const u = me(); if (!u) return ""; const cur = att(mm.id, u.id); const yes = attFor(mm.id).filter((a) => a.status === "yes").length; const full = yes >= maxP() && cur !== "yes";
   const o = full ? [["fan", "📣 Supporteren"], ["maybe", "🤔 Misschien"], ["no", "❌ Kan niet"]] : [["yes", "✅ Aan boord"], ["maybe", "🤔 Misschien"], ["no", "❌ Kan niet"]];
+  o.push(["coach", "🧢 Coach"]);
   return o.map(([st, t]) => `<button type="button" data-act="rsvp" data-m="${esc(mm.id)}" data-s="${st}" aria-pressed="${cur === st}">${t}</button>`).join("");
 }
 function matchCard(mm, kicker) {
@@ -1012,7 +1017,7 @@ function avatarStack(ids, max = 7) { const ps = ids.map(player).filter(Boolean);
 function eventCard(m, opts = {}) {
   const d = kickoff(m), s2 = side(m); const yesIds = attFor(m.id).filter((a) => a.status === "yes").map((a) => a.player_id);
   const u = me(); const mine = u ? att(m.id, u.id) : null; const full = yesIds.length >= maxP();
-  const status = !u ? "" : mine ? `<span class="pill ${mine === "yes" ? "good" : mine === "no" ? "bad" : mine === "fan" ? "gold" : "warn"}">Jij: ${STATUS[mine]}</span>` : `<span class="pill warn">Nog niet geantwoord</span>`;
+  const status = !u ? "" : mine ? `<span class="pill ${mine === "yes" ? "good" : mine === "no" ? "bad" : mine === "fan" || mine === "coach" ? "gold" : "warn"}">Jij: ${STATUS[mine]}</span>` : `<span class="pill warn">Nog niet geantwoord</span>`;
   return `<article class="ev card${opts.big ? " big" : ""}">
     <a class="ev-head" href="#match-${esc(m.id)}">
       <div class="date-block"><span>${DAYS[d.getDay()]}</span><b class="num">${d.getDate()}</b><span>${MONTHS[d.getMonth()]}</span></div>
@@ -1351,7 +1356,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b || b.tagName === "SELECT") return;
   const d = b.dataset; const u = me();
   switch (d.act) {
-    case "rsvp": if (!u) return; act(() => S.api.upsert("attendance", { match_id: d.m, player_id: u.id, status: d.s }), d.s === "yes" ? "Top, je bent aan boord!" : d.s === "fan" ? "Top, je staat bij de supporters!" : d.s === "maybe" ? "Genoteerd als misschien." : "Jammer! Genoteerd."); break;
+    case "rsvp": if (!u) return; act(() => S.api.upsert("attendance", { match_id: d.m, player_id: u.id, status: d.s }), d.s === "yes" ? "Top, je bent aan boord!" : d.s === "fan" ? "Top, je staat bij de supporters!" : d.s === "coach" ? "Top, je staat erbij als coach!" : d.s === "maybe" ? "Genoteerd als misschien." : "Jammer! Genoteerd."); break;
     case "goal": { const cur = S.db.goals.find((g) => g.match_id === d.m && g.player_id === d.p) || { goals: 0, assists: 0 }; const val = Math.max(0, Math.min(30, (cur[d.f] || 0) + Number(d.d)));
       act(() => S.api.upsert("goals", { match_id: d.m, player_id: d.p, goals: d.f === "goals" ? val : cur.goals || 0, assists: d.f === "assists" ? val : cur.assists || 0 })); break; }
     case "limit": { if (!isAdmin()) return; const n = Math.max(5, Math.min(30, maxP() + Number(d.d))); act(() => S.api.upsert("settings", { key: "max_players", value: n }), `Limiet staat nu op ${n} spelers.`); break; }
