@@ -595,6 +595,22 @@ function niceError(e) {
 }
 
 /* ---------- state ---------- */
+/* automatisch bijwerken: haalt version.json op en herlaadt als er een nieuwe versie online staat */
+const BUILD = "05b682105d";
+async function checkUpdate() {
+  if (location.protocol === "file:" || BUILD.startsWith("/*")) return;
+  try {
+    const v = await (await fetch("version.json?t=" + Date.now(), { cache: "no-store" })).json();
+    if (!v.build || v.build === BUILD) return;
+    const ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+    let tried = null; try { tried = sessionStorage.getItem("sp-upd"); } catch {}
+    if (tried === v.build) return;
+    try { sessionStorage.setItem("sp-upd", v.build); } catch {}
+    location.replace(location.pathname + "?v=" + v.build + location.hash);
+  } catch {}
+}
+setTimeout(checkUpdate, 1500);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
 const S = { api: null, data: { matches: [], standings: [] }, db: { profiles: [], attendance: [], goals: [], votes: [], predictions: [], messages: [] }, schemaTab: ({ wedstrijden: "programma", stand: "klassement" }[store.get("sp-schema-tab")] || store.get("sp-schema-tab") || "programma") || "wedstrijden", authTab: "login" };
 const me = () => S.db.profiles.find((p) => p.id === S.api.uid()) || null;
 const player = (id) => S.db.profiles.find((p) => p.id === id);

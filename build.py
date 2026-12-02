@@ -5,6 +5,10 @@ root = pathlib.Path(__file__).parent
 app = (root / "src/app.html").read_text(encoding="utf-8")
 seed = json.dumps(json.loads((root / "data/tournify.json").read_text(encoding="utf-8")), ensure_ascii=False)
 body = app.replace("/*SEED*/null", seed)
+import hashlib
+build_id = hashlib.sha1(app.encode("utf-8")).hexdigest()[:10]
+body = body.replace("/*BUILD*/", build_id)
+(root / "version.json").write_text(json.dumps({"build": build_id}) + "\n", encoding="utf-8")
 import re
 demo = re.sub(r'supabaseUrl: "[^"]*"', 'supabaseUrl: ""', body)  # voorbeeld = altijd demomodus
 (root / "preview.html").write_text(demo, encoding="utf-8")
