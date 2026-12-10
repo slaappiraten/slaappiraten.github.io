@@ -1,6 +1,6 @@
 {
  "source": "https://tournifyapp.com/live/ghentstudentsleague26-27/schedule",
- "updatedAt": "2026-12-03T02:19:22.991Z",
+ "updatedAt": "2026-12-10T03:02:39.129Z",
  "team": "Slaappiraten",
  "poule": "Poule B",
  "matches": [
@@ -117,24 +117,24 @@
   {
    "id": "2026-12-09-kvdo-fc-a-nul",
    "date": "2026-12-09",
-   "time": "19:00",
+   "time": null,
    "venue": "Zaal 3BC · Sporthal HoGent",
    "poule": "Poule B",
    "home": "KVDO",
    "away": "FC A-nul",
-   "homeScore": null,
-   "awayScore": null
+   "homeScore": 21,
+   "awayScore": 7
   },
   {
    "id": "2026-12-09-the-ghentlemen-fc-emmatje",
    "date": "2026-12-09",
-   "time": "20:00",
+   "time": null,
    "venue": "Zaal 3BC · Sporthal HoGent",
    "poule": "Poule B",
    "home": "The Ghentlemen",
    "away": "FC EMMATJE",
-   "homeScore": null,
-   "awayScore": null
+   "homeScore": 13,
+   "awayScore": 2
   },
   {
    "id": "2026-12-16-foot-ball-lovers-the-ghentlemen",
@@ -174,13 +174,13 @@
   {
    "rank": 1,
    "team": "KVDO",
-   "played": 3,
-   "won": 3,
+   "played": 4,
+   "won": 4,
    "drawn": 0,
    "lost": 0,
-   "points": 9,
-   "goalsFor": 52,
-   "goalsAgainst": 13,
+   "points": 12,
+   "goalsFor": 73,
+   "goalsAgainst": 20,
    "fairPlay": 0
   },
   {
@@ -197,6 +197,18 @@
   },
   {
    "rank": 3,
+   "team": "The Ghentlemen",
+   "played": 4,
+   "won": 2,
+   "drawn": 0,
+   "lost": 2,
+   "points": 6,
+   "goalsFor": 30,
+   "goalsAgainst": 29,
+   "fairPlay": 0
+  },
+  {
+   "rank": 4,
    "team": "Foot/Ball Lovers",
    "played": 4,
    "won": 2,
@@ -208,39 +220,27 @@
    "fairPlay": 0
   },
   {
-   "rank": 4,
-   "team": "FC A-nul",
-   "played": 3,
-   "won": 1,
-   "drawn": 0,
-   "lost": 2,
-   "points": 3,
-   "goalsFor": 25,
-   "goalsAgainst": 24,
-   "fairPlay": 0
-  },
-  {
    "rank": 5,
-   "team": "The Ghentlemen",
-   "played": 3,
+   "team": "FC A-nul",
+   "played": 4,
    "won": 1,
    "drawn": 0,
-   "lost": 2,
+   "lost": 3,
    "points": 3,
-   "goalsFor": 17,
-   "goalsAgainst": 27,
+   "goalsFor": 32,
+   "goalsAgainst": 45,
    "fairPlay": 0
   },
   {
    "rank": 6,
    "team": "FC EMMATJE",
-   "played": 3,
+   "played": 4,
    "won": 0,
    "drawn": 0,
-   "lost": 3,
+   "lost": 4,
    "points": 0,
-   "goalsFor": 7,
-   "goalsAgainst": 45,
+   "goalsFor": 9,
+   "goalsAgainst": 58,
    "fairPlay": 0
   }
  ]
